@@ -10,7 +10,7 @@ from maze import (
     heuristic,
 )
 
-#该文件由ai生成，因为本质是一个简单的东西，这个的任务量有点过了，着手去弄其它东西了，就这样了
+# 图形界面由 ChatGPT 辅助完成，核心算法见 maze.py。
 
 # -------------------- Search generators --------------------
 # yield: report one processed node to the GUI and pause.

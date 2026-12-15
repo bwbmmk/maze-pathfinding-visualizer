@@ -120,13 +120,13 @@ def get_walkable_neighbors(maze, r, c, visited: set):  # 走迷宫时获取可�
     return neighbors
 
 
-def reconstruct_path(parent: dict, end):  # 从父子树生成路径(BFS)
+def reconstruct_path(parent: dict, end):  # 从父节点记录还原路径（BFS 和 A*）
     path = []
     current = end
     while True:
         path.append(current)
         current = parent[current]
-        if current == None:
+        if current is None:
             path.reverse()
             break
     return path
@@ -135,11 +135,11 @@ def reconstruct_path(parent: dict, end):  # 从父子树生成路径(BFS)
 def heuristic(current, end):  # 曼哈顿距离函数h(A*)
     r, c = current
     nr, nc = end
-    h = abs(nr-r)+abs(nc-c)  # bas绝对值
+    h = abs(nr-r)+abs(nc-c)  # abs 取绝对值
     return h
 
 
-def dfs_search(maze, start, end):  # DSF
+def dfs_search(maze, start, end):  # DFS
     stack = [start]
     visited = {start}
 
@@ -214,7 +214,7 @@ def astar_search(maze, start, end):  # A*
     return [], visited
 
 
-def benchmark(search_func, maze, start, end):  # 实现现高精度的性能分析和时间测量,以及输出数据
+def benchmark(search_func, maze, start, end):  # 计时并统计路径步数和搜索节点数
 
     t1 = time.perf_counter()
     path, visited = search_func(maze, start, end)
@@ -231,6 +231,14 @@ def benchmark(search_func, maze, start, end):  # 实现现高精度的性能分�
 
 
 def run_experiment(rows, cols, ratio=0.1, trials=20):  # 自动化实验
+    # 生成时每次跨两格，右下角的默认终点要落在奇数行、奇数列。
+    if rows < 3 or cols < 3 or rows % 2 == 0 or cols % 2 == 0:
+        raise ValueError("实验的行数和列数都应为不小于 3 的奇数")
+    if not 0 <= ratio <= 1:
+        raise ValueError("拆墙比例应在 0 到 1 之间")
+    if trials < 1:
+        raise ValueError("实验次数至少为 1")
+
     algorithms = {  # 算法字典
         "DFS": dfs_search,
         "BFS": bfs_search,
@@ -242,10 +250,10 @@ def run_experiment(rows, cols, ratio=0.1, trials=20):  # 自动化实验
             "steps": [],
             "nodes": [],
             "time": []
-        }for name in algorithms
+        } for name in algorithms
     }
 
-    average = {name: {}for name in algorithms}
+    average = {name: {} for name in algorithms}
 
     for _ in range(trials):
         maze = generate_maze(rows, cols)
@@ -271,7 +279,9 @@ def run_experiment(rows, cols, ratio=0.1, trials=20):  # 自动化实验
     print(f"{'算法':<8}{'平均步数':<8}{'平均节点数':<8}{'平均耗时(ms)':<8}")
     print('------------------------------------------------')
     for name in average:
-        print(f'{name:<12}{average[name]['steps']:<12.2f}{average[name]['nodes']:<12.2f}{average[name]['time']:<12.4f}')
+        result = average[name]
+        print(f"{name:<12}{result['steps']:<12.2f}"
+              f"{result['nodes']:<12.2f}{result['time']:<12.4f}")
 
     return average
 
